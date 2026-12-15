@@ -1,0 +1,8 @@
+# Установленные npm-пакеты
+node_modules/
+
+# Готовая сборка Vite
+dist/
+
+# Служебные файлы macOS
+.DS_Store

@@ -1,0 +1,74 @@
+[
+  {
+    "title": "The Thing",
+    "category": "Хоррор",
+    "priority": "high",
+    "watched": true
+  },
+  {
+    "title": "Suspiria",
+    "category": "Хоррор",
+    "priority": "high",
+    "watched": true
+  },
+  {
+    "title": "Weapons",
+    "category": "Хоррор",
+    "priority": "medium",
+    "watched": true
+  },
+  {
+    "title": "Ready or Not",
+    "category": "Хоррор",
+    "priority": "medium",
+    "watched": true
+  },
+  {
+    "title": "Snatch",
+    "category": "Комедия",
+    "priority": "high",
+    "watched": true
+  },
+  {
+    "title": "Die Hard",
+    "category": "Боевик",
+    "priority": "medium",
+    "watched": true
+  },
+  {
+    "title": "The Princess Bride",
+    "category": "Фэнтези",
+    "priority": "low",
+    "watched": true
+  },
+  {
+    "title": "The Breakfast Club",
+    "category": "Драма",
+    "priority": "low",
+    "watched": true
+  },
+  {
+    "title": "Backrooms",
+    "category": "Хоррор",
+    "priority": "medium",
+    "watched": true
+  },
+  {
+    "title": "Monty Python and The Holy Grail",
+    "category": "Комедия",
+    "priority": "high",
+    "watched": true
+  },
+  {
+    "title": "You Can See Everything",
+    "category": "Драма",
+    "priority": "low",
+    "watched": true
+  },
+  {
+    "title": "Hamnet",
+    "category": "Драма",
+    "priority": "high",
+    "watched": true
+  }
+]

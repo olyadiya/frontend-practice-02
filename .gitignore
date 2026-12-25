@@ -6,3 +6,11 @@ dist/
 
 # Служебные файлы macOS
 .DS_Store
+
+# Python, SQLite и локальная конфигурация
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3*
+.env
+.env.*

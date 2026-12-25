@@ -3,32 +3,38 @@ import MovieCard from './components/MovieCard.jsx'
 import MovieFilters from './components/MovieFilters.jsx'
 import MovieForm from './components/MovieForm.jsx'
 import MovieStats from './components/MovieStats.jsx'
-import { priorityOrder, seedMovies } from './seedMovies.js'
+import { priorityOrder } from './seedMovies.js'
 import './App.css'
 
-const storageKey = 'tracker-items'
+import { api } from './api.js'
 const initialFilters = { query: '', category: 'all', status: 'all', sort: 'title' }
 
-function loadMovies() {
-  try {
-    const saved = localStorage.getItem(storageKey)
-    if (saved === null) return seedMovies
-    const parsed = JSON.parse(saved)
-    return Array.isArray(parsed) ? parsed : seedMovies
-  } catch {
-    return seedMovies
-  }
-}
-
 export default function App() {
-  const [movies, setMovies] = useState(loadMovies)
+  const [movies, setMovies] = useState([])
   const [filters, setFilters] = useState(initialFilters)
   const [activeTab, setActiveTab] = useState('list')
   const [editing, setEditing] = useState(null)
 
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
+
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(movies))
-  }, [movies])
+    let active = true
+    api.list()
+      .then(data => { if (active) setMovies(data) })
+      .catch(() => { if (active) setError('Не удалось загрузить фильмы. Проверьте FastAPI и обновите список.') })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [reload])
+
+  function refresh() {
+    setEditing(null)
+    setError('')
+    setLoading(true)
+    setReload(value => value + 1)
+  }
 
   const query = filters.query.trim().toLocaleLowerCase()
   const visibleMovies = movies.filter(movie => {
@@ -47,27 +53,52 @@ export default function App() {
     return byTitle
   })
 
-  function saveMovie(draft) {
-    if (editing) {
-      const updated = { ...draft, id: editing.id }
-      setMovies(current => current.map(movie => movie.id === editing.id ? updated : movie))
-      setEditing(null)
-    } else {
-      const newMovie = { ...draft, id: crypto.randomUUID() }
-      setMovies(current => [...current, newMovie])
+  async function run(action) {
+    setBusy(true)
+    setError('')
+    try {
+      await action()
+      return true
+    } catch (err) {
+      setError(err instanceof TypeError ? 'Нет связи с сервером.' : err.message)
+      return false
+    } finally {
+      setBusy(false)
     }
   }
 
+  function replaceMovie(updated) {
+    setMovies(current => current.map(item => item.id === updated.id ? updated : item))
+  }
+
+  function saveMovie({ title, category, priority, watched }) {
+    const data = { title, category, priority, watched }
+    return run(async () => {
+      if (editing) {
+        replaceMovie(await api.update(editing.id, data))
+        setEditing(null)
+      } else {
+        const created = await api.create(data)
+        setMovies(current => [...current, created])
+      }
+    })
+  }
+
   function toggleMovie(id) {
-    setMovies(current => current.map(movie =>
-      movie.id === id ? { ...movie, watched: !movie.watched } : movie
-    ))
+    const current = movies.find(item => item.id === id)
+    return run(async () => {
+      replaceMovie(await api.update(id, { watched: !current.watched }))
+      if (editing?.id === id) setEditing(null)
+    })
   }
 
   function removeMovie(movie) {
     if (!window.confirm('Удалить «' + movie.title + '»?')) return
-    setMovies(current => current.filter(item => item.id !== movie.id))
-    if (editing?.id === movie.id) setEditing(null)
+    return run(async () => {
+      await api.remove(movie.id)
+      setMovies(current => current.filter(item => item.id !== movie.id))
+      if (editing?.id === movie.id) setEditing(null)
+    })
   }
 
   function updateFilter(field, value) {
@@ -91,7 +122,12 @@ export default function App() {
         >
           Статистика
         </button>
+        <button type="button" disabled={loading || busy} onClick={refresh}>Обновить список</button>
       </nav>
+      {loading && <p role="status">Загрузка фильмов…</p>}
+      {busy && <p role="status">Сохранение…</p>}
+      {error && <p role="alert">{error}</p>}
+      <div inert={busy || loading} style={{ display: 'contents' }}>
 
       {activeTab === 'list' ? (
         <>
@@ -127,6 +163,7 @@ export default function App() {
           </section>
         </>
       ) : <MovieStats movies={movies} />}
+      </div>
     </main>
   )
 }

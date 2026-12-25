@@ -17,7 +17,7 @@ export default function MovieForm({ movie, onSave, onCancel }) {
     if (field === 'title') setError('')
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const title = draft.title.trim()
 
@@ -26,7 +26,7 @@ export default function MovieForm({ movie, onSave, onCancel }) {
       return
     }
 
-    onSave({ ...draft, title })
+    if (!(await onSave({ ...draft, title }))) return
     setDraft(emptyMovie)
     setError('')
   }
@@ -37,7 +37,7 @@ export default function MovieForm({ movie, onSave, onCancel }) {
 
       <label>
         Название
-        <input value={draft.title} onChange={event => update('title', event.target.value)} />
+        <input maxLength={150} value={draft.title} onChange={event => update('title', event.target.value)} />
       </label>
 
       <label>
